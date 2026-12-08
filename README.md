@@ -1,0 +1,114 @@
+# B2B Trade Fair & Freight Forwarder Lead Enrichment Workflows (Apify + n8n + MCP)
+
+Ready-to-run automation templates, **Claude Desktop / Cursor MCP** configs, **n8n** workflows, and **Node.js / Python** scripts to extract and enrich structured B2B leads from global trade shows and logistics directories — without maintaining brittle headless browsers or paying per-run empty-result fees.
+
+```mermaid
+flowchart LR
+    A["1. Source Directory Actor\n(HKTDC / Fiera Milano / FIATA & WCAworld)"] -->|"defaultDatasetId\n(companyName, website, booth, roles)"| B["2. Website Contact Enricher\n(sourceDatasetId chaining)"]
+    B -->|"emails, phones, LinkedIn, WhatsApp"| C["3. Ready-to-Outreach Output\n(CSV / Excel / CRM / n8n / Claude MCP)"]
+```
+
+---
+
+## Live Apify Store Actors Used in These Workflows
+
+| Actor | Coverage & Specialty | Key Output Fields | Pricing Model |
+| --- | --- | --- | --- |
+| [**HKTDC Exhibitor Scraper**](https://apify.com/fairdata_studio/hktdc-exhibitor-scraper) | 14+ Hong Kong flagship fairs (Electronics, Toys, Lighting, Jewellery, Watch, Gifts, Optical, Medical) | `companyName`, `website`, `contactPerson`, `contactPosition`, `booth`, `brands`, `businessNature`, `certifications`, `supplierStoreUrl` | `$0` start · `$3.50 / 1K` (`0 results = $0`) |
+| [**Global Freight Forwarder Scraper**](https://apify.com/fairdata_studio/freight-forwarder-directory-scraper) | **FIATA** (156 countries) + **WCAworld** (197 countries, 13,357+ offices) | `companyName`, `email` (FIATA), `phone`, `website`, `primaryContactName`, `primaryContactTitle`, `networks`, `certifications` (`IATA`, `AEO`) | `$0` start · `$4.00 / 1K` (`0 results = $0`) |
+| [**Fiera Milano Exhibitor Scraper**](https://apify.com/fairdata_studio/fiera-milano-exhibitor-scraper) | HostMilano, TUTTOFOOD, MADE expo, BI-MU, SICUREZZA, Milano Home, PTE, Myplant & Garden | `companyName`, `email`, `phone`, `website`, `fullAddress`, `hall`, `booth`, `categories`, `description` | `$0` start · `$2.90 / 1K` (`0 results = $0`) |
+| [**Website Contact & Email Enricher**](https://apify.com/fairdata_studio/website-contact-enricher) | Multilingual `/contact`, `/impressum`, `/about` crawler + `sourceDatasetId` chaining | `primaryEmail`, `emails`, `primaryPhone`, `phones`, `linkedinUrl`, `whatsappUrl`, `facebookUrl`, `instagramUrl`, `pagesVisited` | `$0` start · `$5.00 / 1K` (`0 contacts = $0`) |
+
+---
+
+## 4 Ready-to-Use B2B Lead Workflows
+
+### 1. HKTDC Hong Kong Trade Fairs -> Company Email & LinkedIn Enrichment
+HKTDC publicly publishes company websites, decision-maker names/titles (`Director`, `Founder`, `Sales Manager`), factory locations, OEM/ODM capabilities, and `sourcing.hktdc.com` store URLs, while routing emails via enquiry forms.
+- Import [`workflows/n8n-hktdc-to-email-enricher.json`](./workflows/n8n-hktdc-to-email-enricher.json) into n8n or run [`examples/node/pipeline.mjs`](./examples/node/pipeline.mjs).
+- The pipeline automatically passes HKTDC's `defaultDatasetId` into **Website Contact & Email Enricher** (`websiteField: "website"`), visiting each exhibitor's homepage and `/contact` / `/about` pages to extract public `sales@` / `info@` emails, phones, and LinkedIn profiles.
+
+### 2. Global Freight Forwarders (FIATA + WCAworld) -> Direct Agent Outreach List
+- **FIATA** members include decoded public emails, phones, websites, and responsible directors across 156 countries.
+- **WCAworld** members include websites, head-office phones/faxes, IATA/AEO certifications, and office contact titles across 197 countries (member emails are login-gated on WCAworld).
+- Import [`workflows/n8n-freight-forwarders-to-enricher.json`](./workflows/n8n-freight-forwarders-to-enricher.json) to combine both directories and automatically enrich WCAworld agent websites (`impressum` / `contact`) for public `info@` / `ops@` emails and LinkedIn company pages.
+
+### 3. European Hospitality, Food & Industrial Trade Shows (Fiera Milano)
+- Run [**Fiera Milano Exhibitor Scraper**](https://apify.com/fairdata_studio/fiera-milano-exhibitor-scraper) on `hostmilano`, `tuttofood`, `madeexpo`, `bimu`, or `sicurezza` to get company websites, public emails, phone numbers, and full Italian/EU street addresses directly in one fast JSON run.
+
+### 4. Standalone Website Contact Enrichment (Any URL List or Apify Dataset)
+- Feed any domain list (`websites`) or existing Apify dataset (`sourceDatasetId`) into [**Website Contact & Email Enricher**](https://apify.com/fairdata_studio/website-contact-enricher).
+- Domains with zero extracted contacts are preserved in your output with `status: "no_contacts"` or `"error"` at **$0.00 charge**.
+
+---
+
+## Quickstart: Claude Desktop / Cursor MCP
+
+Add [`mcp/claude_desktop_config.json`](./mcp/claude_desktop_config.json) to your MCP client configuration and replace `YOUR_APIFY_API_TOKEN` with your Apify token:
+
+```json
+{
+  "mcpServers": {
+    "apify-fairdata-b2b": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@apify/actors-mcp-server",
+        "--actors",
+        "fairdata_studio/hktdc-exhibitor-scraper,fairdata_studio/freight-forwarder-directory-scraper,fairdata_studio/fiera-milano-exhibitor-scraper,fairdata_studio/website-contact-enricher"
+      ],
+      "env": {
+        "APIFY_TOKEN": "YOUR_APIFY_API_TOKEN"
+      }
+    }
+  }
+}
+```
+
+Example prompt once connected:
+> *"Use `hktdc-exhibitor-scraper` to fetch 30 OEM toy manufacturers from `hktoyfair`, then pass that dataset ID into `website-contact-enricher` to extract their public business emails and LinkedIn URLs."*
+
+---
+
+## Quickstart: Node.js 20+ & Python
+
+### Node.js (zero dependencies, native `fetch`)
+```bash
+export APIFY_TOKEN="your_apify_api_token"
+node examples/node/pipeline.mjs fairdata_studio~hktdc-exhibitor-scraper
+```
+
+### Python 3
+```bash
+pip install -r examples/python/requirements.txt
+export APIFY_TOKEN="your_apify_api_token"
+python examples/python/pipeline.py fairdata_studio~freight-forwarder-directory-scraper
+```
+
+Both scripts export clean `output/enriched_leads.json` and UTF-8 `output/enriched_leads.csv` files.
+
+---
+
+## Sample Output Fields (Anonymized Schema)
+
+| Field | Example Value | Source |
+| --- | --- | --- |
+| `companyName` | `Example Logistics GmbH` | HKTDC / FIATA / WCAworld / Fiera Milano |
+| `website` | `https://www.example-logistics.de/` | Source directory |
+| `primaryEmail` | `info@example-logistics.de` | Contact Enricher / FIATA / Fiera Milano |
+| `primaryPhone` | `+49 40 1234 5670` | Contact Enricher / Directory |
+| `linkedinUrl` | `https://www.linkedin.com/company/example-logistics/` | Contact Enricher |
+| `primaryContactTitle` | `Managing Director` | HKTDC / FIATA / WCAworld |
+| `certifications` | `["IATA", "AEO"]` | WCAworld / HKTDC |
+
+---
+
+## Compliance & Responsible Use
+
+- These open-source templates are provided independently and are not affiliated with HKTDC, Fiera Milano S.p.A., FIATA, or WCAworld.
+- All referenced Actors read only publicly accessible web pages without bypassing authentication walls or anti-bot protections.
+- Users are solely responsible for ensuring that any automated data processing and B2B outreach complies with target website Terms of Service and applicable privacy/anti-spam regulations (such as GDPR, CCPA, and CAN-SPAM).
+
+## License
+
+[MIT](./LICENSE) — Copyright (c) 2026 FairData Studio

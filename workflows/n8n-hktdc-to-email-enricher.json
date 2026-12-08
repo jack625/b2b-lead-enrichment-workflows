@@ -1,0 +1,134 @@
+{
+  "name": "HKTDC Trade Fair Exhibitors -> Website Email Enricher (Apify)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger-1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/fairdata_studio~hktdc-exhibitor-scraper/runs?waitForFinish=300",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_APIFY_API_TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"fairs\": [\"hktoyfair\"],\n  \"includeDetails\": true,\n  \"maxItems\": 50,\n  \"deduplicateByCompany\": true,\n  \"requestDelayMs\": 150\n}",
+        "options": {}
+      },
+      "id": "run-hktdc-scraper",
+      "name": "1. Run HKTDC Exhibitor Scraper",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/fairdata_studio~website-contact-enricher/runs?waitForFinish=300",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_APIFY_API_TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"sourceDatasetId\": \"{{ $json.data.defaultDatasetId }}\",\n  \"websiteField\": \"website\",\n  \"maxPagesPerSite\": 3,\n  \"excludeNoReply\": true,\n  \"includeEmptyResults\": false,\n  \"concurrency\": 5,\n  \"maxItems\": 50\n}",
+        "options": {}
+      },
+      "id": "run-website-enricher",
+      "name": "2. Enrich Websites via Contact Enricher",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.apify.com/v2/datasets/{{ $json.data.defaultDatasetId }}/items?clean=true&format=json",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_APIFY_API_TOKEN"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fetch-enriched-leads",
+      "name": "3. Fetch Enriched Leads",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [980, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "1. Run HKTDC Exhibitor Scraper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1. Run HKTDC Exhibitor Scraper": {
+      "main": [
+        [
+          {
+            "node": "2. Enrich Websites via Contact Enricher",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Enrich Websites via Contact Enricher": {
+      "main": [
+        [
+          {
+            "node": "3. Fetch Enriched Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1"
+}

@@ -1,0 +1,134 @@
+{
+  "name": "Global Freight Forwarders (FIATA + WCAworld) -> Email Enricher (Apify)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger-freight",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/fairdata_studio~freight-forwarder-directory-scraper/runs?waitForFinish=300",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_APIFY_API_TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"sources\": [\"fiata\", \"wcaworld\"],\n  \"countries\": [\"DE\", \"NL\"],\n  \"includeWcaDetails\": true,\n  \"maxItems\": 50,\n  \"deduplicateByCompany\": true,\n  \"requestDelayMs\": 200\n}",
+        "options": {}
+      },
+      "id": "run-freight-scraper",
+      "name": "1. Run Freight Forwarder Directory Scraper",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/fairdata_studio~website-contact-enricher/runs?waitForFinish=300",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_APIFY_API_TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"sourceDatasetId\": \"{{ $json.data.defaultDatasetId }}\",\n  \"websiteField\": \"website\",\n  \"maxPagesPerSite\": 3,\n  \"excludeNoReply\": true,\n  \"includeEmptyResults\": false,\n  \"concurrency\": 5,\n  \"maxItems\": 50\n}",
+        "options": {}
+      },
+      "id": "enrich-freight-websites",
+      "name": "2. Enrich Forwarder Websites",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.apify.com/v2/datasets/{{ $json.data.defaultDatasetId }}/items?clean=true&format=json",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_APIFY_API_TOKEN"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fetch-freight-enriched",
+      "name": "3. Fetch Enriched Forwarders",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [980, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "1. Run Freight Forwarder Directory Scraper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1. Run Freight Forwarder Directory Scraper": {
+      "main": [
+        [
+          {
+            "node": "2. Enrich Forwarder Websites",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Enrich Forwarder Websites": {
+      "main": [
+        [
+          {
+            "node": "3. Fetch Enriched Forwarders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1"
+}
