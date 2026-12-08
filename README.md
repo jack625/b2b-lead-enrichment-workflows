@@ -1,5 +1,31 @@
 # B2B Trade Fair & Freight Forwarder Lead Enrichment Workflows (Apify + n8n + MCP)
 
+## Quick start: Turn company websites into a contact list
+
+Already have a list of company websites? Use Website Contact & Email Enricher on its own, without running a trade fair or directory scraper. It returns public business emails, phone numbers, and LinkedIn company pages when available. Export the results as CSV or JSON.
+
+**[Try the Quick Example on Apify](https://apify.com/fairdata_studio/website-contact-enricher#quick-example)**
+
+**Sample input**
+
+```json
+{
+  "websites": ["https://supplier-a.example/", "https://supplier-b.example/en/", "https://supplier-c.example"],
+  "maxPagesPerSite": 3
+}
+```
+
+**Sample output** (two rows from a real run; domains and contact details are masked, and `null` values are unchanged)
+
+| `domain` | `primaryEmail` | `primaryPhone` | `linkedinUrl` |
+| --- | --- | --- | --- |
+| `supplier-a.example` | `info@supplier-a.example` | `+49 [redacted]` | `null` |
+| `supplier-b.example` | `headoffice@supplier-b.example` | `+49 [redacted]` | `[company profile redacted]` |
+
+Replace the `.example` URLs with websites you own or are authorized to use.
+
+## Build a workflow with n8n, MCP, Node.js, or Python
+
 Ready-to-run automation templates, **Claude Desktop / Cursor MCP** configs, **n8n** workflows, and **Node.js / Python** scripts to extract and enrich structured B2B leads from global trade shows and logistics directories — without maintaining brittle headless browsers or paying per-run empty-result fees.
 
 ```mermaid
