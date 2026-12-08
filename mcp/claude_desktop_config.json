@@ -6,7 +6,7 @@
         "-y",
         "@apify/actors-mcp-server",
         "--actors",
-        "fairdata_studio/hktdc-exhibitor-scraper,fairdata_studio/freight-forwarder-directory-scraper,fairdata_studio/fiera-milano-exhibitor-scraper,fairdata_studio/website-contact-enricher"
+        "fairdata_studio/hktdc-exhibitor-scraper,fairdata_studio/freight-forwarder-directory-scraper,fairdata_studio/fiera-milano-exhibitor-scraper,fairdata_studio/website-contact-enricher,fairdata_studio/eu-ted-procurement-monitor"
       ],
       "env": {
         "APIFY_TOKEN": "YOUR_APIFY_API_TOKEN"

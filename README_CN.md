@@ -1,12 +1,12 @@
 # B2B 展会与货代线索伴侣仓（SEO 引流配置与上架手册）
 
-本仓库是 **FairData Studio** 的匿名免费开源伴侣仓（英文首页见 [README.md](./README.md)），用于在零推销、不发自媒体、不露脸的前提下，通过 GitHub 高权重域名向 Google、n8n 与 Claude MCP 生态输送自然搜索流量，并直接链接到你在 Apify Store 上架的 **4 个在营 Actor**（已按方案 B 彻底排除已下架的 RX Japan）。
+本仓库是 **FairData Studio** 的匿名免费开源伴侣仓（英文首页见 [README.md](./README.md)），用于在零推销、不发自媒体、不露脸的前提下，通过 GitHub 高权重域名向 Google、n8n 与 Claude MCP 生态输送自然搜索流量，并直接链接到你在 Apify Store 上架的 **5 个在营 Actor**（已按方案 B 彻底排除拟下架的 RX Japan）。
 
 ---
 
 ## 一、今晚 3 分钟搞定：Apify Console 站内 SEO 文案清单
 
-登录 Apify Console，依次打开 4 个 Actor 的 **`Publishing -> Display information`**，直接复制粘贴以下优化后的 `SEO Title`（≤ 60 字符）和 `SEO Description`（140–155 字符）：
+登录 Apify Console，依次打开 5 个 Actor 的 **`Publishing -> Display information`**，直接复制粘贴以下优化后的 `SEO Title`（≤ 60 字符）和 `SEO Description`（140–155 字符）：
 
 ### 1. HKTDC Exhibitor Scraper (`fairdata_studio/hktdc-exhibitor-scraper`)
 - **SEO Title**: `HKTDC Exhibitor Scraper | Hong Kong Trade Fair Leads API`
@@ -27,6 +27,11 @@
 - **SEO Title**: `Website Email & Contact Enricher | LinkedIn & Phone Finder`
 - **SEO Description**: `Extract public emails, phones, LinkedIn & WhatsApp from company websites or Apify datasets via /contact & /impressum crawling. $0 start, 0 contacts = $0 charged.`
 - **推荐 Categories**: `Lead generation`, `Automation`, `SEO tools`（或 `Developer tools`）
+
+### 5. EU TED Procurement Monitor & Tender Diff Tracker (`fairdata_studio/eu-ted-procurement-monitor`)
+- **SEO Title**: `EU TED Procurement Monitor & Tender Diff Tracker`
+- **SEO Description**: `Monitor EU TED public procurement tenders via official API v3 with incremental CPV watch & lifecycle diff alerts (deadlines, corrigenda, awards). $0 start.`
+- **推荐 Categories**: `Business`, `Lead generation`, `Government`（或 `Automation`）
 
 ---
 
@@ -60,9 +65,9 @@ git push -u origin main
 ```
 
 ### 3. GitHub 仓库主页 SEO 设置（推送后 1 分钟填好）
-- **Description**：`Open-source n8n workflows, Claude MCP config & Python/Node pipelines to extract and enrich B2B leads from HKTDC, Fiera Milano, FIATA & WCAworld via Apify.`
+- **Description**：`Open-source n8n workflows, Claude MCP config & Python/Node pipelines for B2B lead enrichment (HKTDC, Fiera Milano, FIATA, WCAworld) and EU TED tender diff monitoring via Apify.`
 - **Topics（直接粘贴以下高搜索词标签）**：
-  `apify` · `mcp` · `n8n` · `b2b-leads` · `lead-generation` · `email-enrichment` · `hktdc` · `freight-forwarder` · `wcaworld` · `fiata` · `fiera-milano` · `web-scraping`
+  `apify` · `mcp` · `n8n` · `b2b-leads` · `lead-generation` · `email-enrichment` · `hktdc` · `freight-forwarder` · `wcaworld` · `fiata` · `fiera-milano` · `eu-ted` · `ted-europa` · `public-procurement` · `tender-monitor` · `web-scraping`
 - 可选：**About -> Website** 填上你的 Apify Store 主页：`https://apify.com/fairdata_studio`
 
 ---

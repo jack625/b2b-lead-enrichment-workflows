@@ -1,0 +1,145 @@
+{
+  "name": "EU TED Procurement Discovery & Tender Lifecycle Diff Monitor (Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger-1",
+      "name": "Schedule Trigger (Daily)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/fairdata_studio~eu-ted-procurement-monitor/runs?waitForFinish=300",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_APIFY_API_TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"mode\": \"both\",\n  \"cpvCodes\": [\"72\", \"48\"],\n  \"buyerCountries\": [\"DEU\", \"FRA\"],\n  \"noticeTypes\": [\"cn-standard\"],\n  \"daysBack\": 7,\n  \"incrementalOnly\": true,\n  \"maxItems\": 50,\n  \"watchedNoticeIds\": [\"651014-2026\", \"733300-2026\"],\n  \"onlyChanged\": true,\n  \"emitBaselineOnFirstRun\": true,\n  \"watchlistName\": \"daily-eu-tenders\",\n  \"stateStoreName\": \"eu-ted-monitor-state\",\n  \"preferredLanguage\": \"eng\"\n}",
+        "options": {}
+      },
+      "id": "run-eu-ted-monitor",
+      "name": "1. Run EU TED Monitor (Discovery + Diff)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.apify.com/v2/datasets/{{ $json.data.defaultDatasetId }}/items?clean=true&format=json",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_APIFY_API_TOKEN"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fetch-ted-alerts",
+      "name": "2. Fetch New Tenders & Diff Alerts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "non-empty-publication-number",
+              "leftValue": "={{ $json.publicationNumber }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "filter-non-empty-alerts",
+      "name": "3. Filter Non-Empty Alerts",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1000, 300]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger (Daily)": {
+      "main": [
+        [
+          {
+            "node": "1. Run EU TED Monitor (Discovery + Diff)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1. Run EU TED Monitor (Discovery + Diff)": {
+      "main": [
+        [
+          {
+            "node": "2. Fetch New Tenders & Diff Alerts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Fetch New Tenders & Diff Alerts": {
+      "main": [
+        [
+          {
+            "node": "3. Filter Non-Empty Alerts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1"
+}
